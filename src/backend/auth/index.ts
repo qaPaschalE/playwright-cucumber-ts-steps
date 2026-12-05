@@ -30,9 +30,9 @@ export async function saveBrowserState(page: any, filenameKey: string): Promise<
 }
 
 /**
- * Loads a previously saved browser context state (cookies, localStorage, etc.) from a file.
+ * Adds cookies from a saved state file to the current browser context.
  * Supports fixtures for reusable auth state filenames.
- * Use this at the start of other scenarios to restore an authenticated session.
+ * To restore saved localStorage, initialize the test context with Playwright's storageState.
  * @example Given I pw load the browser state from "adminState"
  */
 export async function loadBrowserState(page: any, filenameKey: string): Promise<void> {

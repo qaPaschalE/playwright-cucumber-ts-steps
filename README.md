@@ -228,7 +228,7 @@ Feature: File Upload and Iframes
 
 ### 3. The "Login Once" Pattern (Authentication)
 
-Speed up your suite by 10x. Login once, save the cookies, and reuse them.
+Sign in with a test account, then save the context state for later scenarios.
 
 **Step 1: Create a Setup Feature (`features/setup.feature`)**
 
@@ -253,12 +253,24 @@ Feature: Setup
 Feature: Admin Panel
 
   Scenario: Check Reports
-    # Loads cookies instantly - No login UI needed!
+    # Adds the saved cookies to the current test context
     Given I pw load the browser state from "admin.json"
     When I pw visit "/admin/reports"
     Then I pw expect "h1" to have text "Weekly Reports"
 
 ```
+
+The Gherkin load step adds the saved cookies to the current browser context. For an application that also relies on saved localStorage, apply the state when Playwright creates the context. Run the setup feature separately to create `auth/admin.json`, then configure only the spec that uses it:
+
+```typescript
+import { test } from "@playwright/test";
+import { runTests } from "playwright-cucumber-ts-steps";
+
+test.use({ storageState: "auth/admin.json" });
+runTests("features/admin.feature");
+```
+
+In this spec, start the feature at the navigation step since Playwright has already applied the snapshot. Exclude `auth/` from source control and confirm that the application still accepts the session with an assertion on the destination page. See [Playwright authentication](https://playwright.dev/docs/auth) for setup projects and storage state. If you use a persistent Chrome profile across runs, check which profile data was retained and whether the site still accepts it. [Cloudbrowser's saved-login guide](https://cloudbrowser.tv/blog/persistent-browser) describes both checks.
 
 ### 4. Data Tables (Forms)
 
